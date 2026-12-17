@@ -1,0 +1,171 @@
+<div class="container">
+  <!-- PANTALLA DE LOGIN -->
+  @if (!isLoggedIn) {
+    <div class="login-card">
+      <h1>Sistema de Renta de Vehículos</h1>
+      <p class="subtitle">Inicia sesión con tu cuenta de empleado</p>
+
+      @if (error) {
+        <div class="alert error">{{ error }}</div>
+      }
+
+      <form (ngSubmit)="iniciarSesion()">
+        <label>Número de empleado</label>
+        <input type="text" [(ngModel)]="numeroEmpleado" name="numeroEmpleado" required placeholder="EMP001">
+
+        <label>Contraseña</label>
+        <input type="password" [(ngModel)]="password" name="password" required placeholder="admin123">
+
+        <button type="submit" class="btn-primary">Ingresar</button>
+      </form>
+    </div>
+  } @else {
+    <!-- PANEL PRINCIPAL -->
+    <header class="topbar">
+      <div>
+        <h1>Renta de Vehículos</h1>
+        <span class="badge">Sesión: {{ empleadoNombre }}</span>
+      </div>
+      <button (click)="cerrarSesion()" class="btn-secondary">Cerrar sesión</button>
+    </header>
+
+    <nav class="tabs">
+      <button [class.active]="activeTab === 'vehiculos'" (click)="activeTab = 'vehiculos'">Vehículos</button>
+      <button [class.active]="activeTab === 'clientes'" (click)="activeTab = 'clientes'">Clientes</button>
+      <button [class.active]="activeTab === 'rentas'" (click)="activeTab = 'rentas'">Rentas y Devoluciones</button>
+    </nav>
+
+    @if (mensaje) { <div class="alert success">{{ mensaje }}</div> }
+    @if (error) { <div class="alert error">{{ error }}</div> }
+
+    <!-- PESTAÑA: VEHÍCULOS -->
+    @if (activeTab === 'vehiculos') {
+      <section class="card">
+        <h2>Registrar Vehículo</h2>
+        <form class="grid-form" (ngSubmit)="guardarVehiculo()">
+          <input [(ngModel)]="nuevoVehiculo.marca" name="marca" placeholder="Marca" required>
+          <input [(ngModel)]="nuevoVehiculo.modelo" name="modelo" placeholder="Modelo" required>
+          <input type="number" [(ngModel)]="nuevoVehiculo.anio" name="anio" placeholder="Año" required>
+          <input [(ngModel)]="nuevoVehiculo.placas" name="placas" placeholder="Placas" required>
+          <input [(ngModel)]="nuevoVehiculo.color" name="color" placeholder="Color" required>
+          <select [(ngModel)]="nuevoVehiculo.categoriaId" name="categoriaId" required>
+            @for (c of categorias; track c.id) {
+              <option [ngValue]="c.id">{{ c.nombre }} (${{ c.tarifaDiaria }}/día)</option>
+            }
+          </select>
+          <button type="submit" class="btn-primary">Guardar</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Flotilla ({{ vehiculos.length }})</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Vehículo</th><th>Placas</th><th>Categoría</th><th>Tarifa</th><th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (v of vehiculos; track v.id) {
+              <tr>
+                <td>{{ v.id }}</td>
+                <td>{{ v.marca }} {{ v.modelo }} ({{ v.anio }})</td>
+                <td>{{ v.placas }}</td>
+                <td>{{ v.categoria?.nombre }}</td>
+                <td>${{ v.categoria?.tarifaDiaria }}</td>
+                <td><span class="status" [ngClass]="v.estado.toLowerCase()">{{ v.estado }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+
+    <!-- PESTAÑA: CLIENTES -->
+    @if (activeTab === 'clientes') {
+      <section class="card">
+        <h2>Registrar Cliente</h2>
+        <form class="grid-form" (ngSubmit)="guardarCliente()">
+          <input [(ngModel)]="nuevoCliente.nombreCompleto" name="nombreCompleto" placeholder="Nombre completo" required>
+          <input [(ngModel)]="nuevoCliente.direccion" name="direccion" placeholder="Dirección" required>
+          <input type="date" [(ngModel)]="nuevoCliente.fechaNacimiento" name="fechaNacimiento" required>
+          <input [(ngModel)]="nuevoCliente.telefono" name="telefono" placeholder="Teléfono" required>
+          <button type="submit" class="btn-primary">Guardar</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Clientes Registrados ({{ clientes.length }})</h2>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Nombre</th><th>Dirección</th><th>Nacimiento</th><th>Teléfono</th></tr>
+          </thead>
+          <tbody>
+            @for (cl of clientes; track cl.id) {
+              <tr>
+                <td>{{ cl.id }}</td>
+                <td>{{ cl.nombreCompleto }}</td>
+                <td>{{ cl.direccion }}</td>
+                <td>{{ cl.fechaNacimiento }}</td>
+                <td>{{ cl.telefono }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+
+    <!-- PESTAÑA: RENTAS -->
+    @if (activeTab === 'rentas') {
+      <section class="card">
+        <h2>Nueva Renta</h2>
+        <form class="grid-form" (ngSubmit)="guardarRenta()">
+          <select [(ngModel)]="nuevaRenta.clienteId" name="clienteId" required>
+            @for (cl of clientes; track cl.id) {
+              <option [ngValue]="cl.id">{{ cl.nombreCompleto }}</option>
+            }
+          </select>
+          <select [(ngModel)]="nuevaRenta.vehiculoId" name="vehiculoId" required>
+            @for (v of vehiculos; track v.id) {
+              <option [ngValue]="v.id">{{ v.marca }} {{ v.modelo }} - {{ v.placas }} ({{ v.estado }})</option>
+            }
+          </select>
+          <input type="date" [(ngModel)]="nuevaRenta.fechaInicio" name="fechaInicio" required>
+          <input type="date" [(ngModel)]="nuevaRenta.fechaFin" name="fechaFin" required>
+          <button type="submit" class="btn-primary">Registrar Renta</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Historial de Rentas ({{ rentas.length }})</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Cliente</th><th>Vehículo</th><th>Periodo</th><th>Total</th><th>Estado</th><th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of rentas; track r.id) {
+              <tr>
+                <td>{{ r.id }}</td>
+                <td>{{ r.cliente?.nombreCompleto }}</td>
+                <td>{{ r.vehiculo?.marca }} {{ r.vehiculo?.modelo }}</td>
+                <td>{{ r.fechaInicio }} al {{ r.fechaFin }}</td>
+                <td>${{ r.montoTotal }}</td>
+                <td><span class="status" [ngClass]="r.estado.toLowerCase()">{{ r.estado }}</span></td>
+                <td>
+                  @if (r.estado === 'ACTIVA') {
+                    <button class="btn-small ok" (click)="devolverVehiculo(r.id, false)">Devolver OK</button>
+                    <button class="btn-small warn" (click)="devolverVehiculo(r.id, true)">Con falla</button>
+                  } @else {
+                    <span>Finalizada</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+  }
+</div>
